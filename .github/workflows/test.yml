@@ -21,4 +21,4 @@ jobs:
         if: ${{ runner.os == 'Linux' }}
       - run: brew install bats-core
         if: ${{ runner.os == 'macOS' }}
-      - run: bats test/plugin.bats
+      - run: bats --print-output-on-failure test/plugin.bats

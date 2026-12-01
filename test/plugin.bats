@@ -7,6 +7,8 @@ setup() {
   unset ZSH_COMPDUMP
   # A relative dump path must not land in the repo.
   cd "$BATS_TEST_TMPDIR"
+  # Plain compinit aborts on insecure fpath dirs, which some CI runners have.
+  export SECURE_FPATH='autoload -Uz compaudit; typeset -a insecure=(${(f)"$(compaudit 2>/dev/null)"}); fpath=(${fpath:|insecure})'
 }
 
 @test "compdef calls made before compinit are replayed after it" {
@@ -36,6 +38,7 @@ setup() {
 
 @test "run-compinit writes the dump to the XDG cache by default" {
   run zsh -fc '
+    eval "$SECURE_FPATH"
     source "$PLUGIN_PATH"
     run-compinit
     [[ -s $XDG_CACHE_HOME/zsh/zcompdump ]] || exit 1
@@ -47,6 +50,7 @@ setup() {
 
 @test "run-compinit writes the dump to ZSH_COMPDUMP when set" {
   run zsh -fc '
+    eval "$SECURE_FPATH"
     ZSH_COMPDUMP=$HOME/custom/dump
     source "$PLUGIN_PATH"
     run-compinit
@@ -141,6 +145,7 @@ setup() {
 
 @test "run-compinit expands a quoted tilde in ZSH_COMPDUMP" {
   run zsh -fc '
+    eval "$SECURE_FPATH"
     ZSH_COMPDUMP="~/custom/dump"
     source "$PLUGIN_PATH"
     run-compinit

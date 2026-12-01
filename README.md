@@ -91,6 +91,19 @@ Or, you could simply load this plugin and forget about it. ez-compinit will guar
 `compinit` is called for you with reasonable defaults. That's what makes it **easy**.
 You no longer need to think about how Zsh completions work.
 
+## Why is there a second .zcompdump on Ubuntu?
+
+Ubuntu's global `/etc/zsh/zshrc` unhelpfully calls `compinit` before your `.zshrc` runs.
+That writes its own dump file to `${ZDOTDIR:-$HOME}/.zcompdump` and costs a second
+`compinit` at startup. To turn it off, add this to your `.zshenv`, since
+`/etc/zsh/zshrc` runs before `.zshrc`:
+
+```zsh
+skip_global_compinit=1
+```
+
+See Ubuntu config [here](https://salsa.debian.org/debian/zsh/-/blob/fa46e8b0c30e4dfc880d6abb2503d0d05e75ed33/debian/zshrc?pow_referer=#L106-113).
+
 ## What if I'm using Oh-My-Zsh?
 
 This plugin is **not** needed for regular Oh-My-Zsh users. But, if you happen to be

@@ -1,0 +1,24 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      # compinit and compaudit depend on how each OS packages zsh and its fpath.
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    # bats has no per-test timeout without a `timeout` binary, which macOS lacks.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y zsh bats
+        if: ${{ runner.os == 'Linux' }}
+      - run: brew install bats-core
+        if: ${{ runner.os == 'macOS' }}
+      - run: bats test/plugin.bats

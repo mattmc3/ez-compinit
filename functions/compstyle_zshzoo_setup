@@ -41,11 +41,11 @@ function compstyle_zshzoo_setup {
   zstyle ':completion:*:matches' group 'yes'
   zstyle ':completion:*:options' description 'yes'
   zstyle ':completion:*:options' auto-description '%d'
-  zstyle ':completion:*:corrections' format ' %F{red}-- %d (errors: %e) --%f'
-  zstyle ':completion:*:descriptions' format ' %F{purple}-- %d --%f'
-  zstyle ':completion:*:messages' format ' %F{green} -- %d --%f'
-  zstyle ':completion:*:warnings' format ' %F{yellow}-- no matches found --%f'
-  zstyle ':completion:*' format ' %F{blue}-- %d --%f'
+  zstyle -e ':completion:*:corrections' format 'compstyle_format " %F{red}-- %d (errors: %e) --%f"'
+  zstyle -e ':completion:*:descriptions' format 'compstyle_format " %F{purple}-- %d --%f"'
+  zstyle -e ':completion:*:messages' format 'compstyle_format " %F{green} -- %d --%f"'
+  zstyle -e ':completion:*:warnings' format 'compstyle_format " %F{yellow}-- no matches found --%f"'
+  zstyle -e ':completion:*' format 'compstyle_format " %F{blue}-- %d --%f"'
   zstyle ':completion:*' group-name ''
   zstyle ':completion:*' verbose yes
 

@@ -1,0 +1,14 @@
+#!/bin/zsh
+#
+# compstyle_format: Reply with a completion format, minus colors where they can't show
+#
+
+# Use with `zstyle -e`, eg:
+#   zstyle -e ':completion:*' format 'compstyle_format " %F{blue}-- %d --%f"'
+emulate -L zsh; setopt extendedglob
+reply=("$1")
+
+# fzf-tab prints group headers as plain text, so strip prompt attributes inside it.
+if (( ${IN_FZF_TAB:-0} )); then
+  reply=("${1//(\%[FK]\{[^\}]#\}|\%[fkBbUuSs])/}")
+fi

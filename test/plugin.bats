@@ -108,3 +108,33 @@ setup() {
 
   [ "$status" -eq 0 ]
 }
+
+@test "compstyle_format strips prompt attributes only inside fzf-tab" {
+  run zsh -fc '
+    source "$PLUGIN_PATH"
+    fmt=" %B%F{blue}-- %d (errors: %e) --%f%b %K{red}x%k"
+    compstyle_format $fmt
+    [[ $reply == $fmt ]] || exit 1
+    IN_FZF_TAB=1 compstyle_format $fmt
+    [[ $reply == " -- %d (errors: %e) -- x" ]] || { print -r -- ${(q+)reply}; exit 2 }
+  '
+
+  [ "$status" -eq 0 ]
+}
+
+@test "zshzoo and prez formats have no colors inside fzf-tab" {
+  run zsh -fc '
+    source "$PLUGIN_PATH"
+    for style in zshzoo prez; do
+      compstyle $style
+      for tag in corrections descriptions messages warnings default; do
+        zstyle -s ":completion:x:$tag" format fmt
+        [[ $fmt == *%F* ]] || exit 1
+        IN_FZF_TAB=1 zstyle -s ":completion:x:$tag" format fmt
+        [[ $fmt != *%[Ff]* ]] || { print -r -- "$style $tag ${(q+)fmt}"; exit 2 }
+      done
+    done
+  '
+
+  [ "$status" -eq 0 ]
+}

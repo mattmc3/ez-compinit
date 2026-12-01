@@ -7,8 +7,9 @@ setup() {
   unset ZSH_COMPDUMP
   # A relative dump path must not land in the repo.
   cd "$BATS_TEST_TMPDIR"
-  # Plain compinit aborts on insecure fpath dirs, which some CI runners have.
-  export SECURE_FPATH='autoload -Uz compaudit; typeset -a insecure=(${(f)"$(compaudit 2>/dev/null)"}); fpath=(${fpath:|insecure})'
+  # Plain compinit aborts on insecure fpath dirs or their parents, which some CI
+  # runners have. Keep only the dirs compaudit passes on their own.
+  export SECURE_FPATH='autoload +X -Uz compaudit; typeset -a keep; for d in $fpath; do (fpath=($d); [[ -z "$(compaudit 2>/dev/null)" ]]) && keep+=($d); done; fpath=($keep)'
 }
 
 @test "compdef calls made before compinit are replayed after it" {

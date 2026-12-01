@@ -138,3 +138,15 @@ setup() {
 
   [ "$status" -eq 0 ]
 }
+
+@test "run-compinit expands a quoted tilde in ZSH_COMPDUMP" {
+  run zsh -fc '
+    ZSH_COMPDUMP="~/custom/dump"
+    source "$PLUGIN_PATH"
+    run-compinit
+    [[ -s $HOME/custom/dump ]] || exit 1
+    [[ ! -e "$PWD/~" ]] || exit 2
+  '
+
+  [ "$status" -eq 0 ]
+}

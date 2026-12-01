@@ -26,7 +26,8 @@ function run-compinit {
   fi
 
   # Make sure zcompdump's directory exists and doesn't have a leading tilde.
-  zcompdump="${~zcompdump}"
+  # Unquoted, since double quotes stop the ~ flag from expanding the tilde.
+  zcompdump=${~zcompdump}
   [[ -d $zcompdump:h ]] || mkdir -p $zcompdump:h
 
   # `run-compinit -f` forces a cache reset.
